@@ -6,7 +6,7 @@ import numpy as np
 
 class Params:
     
-    """Parameters for the PID controller."""
+    """Parámetros del controlador PID."""
     
     def __init__(self, ref: float, Kp: float, Ki: float, Kd: float, Ka: float, Kpl: float, T: float, dist: float):
         self.ref = ref
@@ -20,7 +20,7 @@ class Params:
 
     @staticmethod
     def default():
-        """Return default parameters."""
+        """Devuelve los parámetros predeterminados."""
         return Params(
             ref=10.0,
             Kp=1.0,
@@ -33,7 +33,7 @@ class Params:
         )
     
 class State:
-    """State of the PID controller and continuous plant."""
+    """Estado del controlador PID y de la planta continua."""
     
     def __init__(self, time: float, theta: float, integral: float, previous_error: float, previous_theta: float, plant_x: np.ndarray, disturbance_on: bool):
         self.time = time
@@ -46,7 +46,7 @@ class State:
     
     @staticmethod
     def default(params: Params):
-        """Return default state."""
+        """Devuelve el estado predeterminado."""
         return State(
             time=0.0,
             theta=0.0,
@@ -62,20 +62,20 @@ app = Flask(__name__)
 
 _lock = Lock()
 
-DT = 0.02  # Simulation step: 20 ms
+DT = 0.02  # Paso de simulación: 20 ms
 _params = Params.default()
 _state = State.default(_params)
 
 
 def reset_simulation():
-    """Reset all simulation variables."""
+    """Reinicia todas las variables de la simulación."""
 
     global _state
     _state = State.default(_params)
 
 
 def advance_simulation():
-    """Advance the PID controller and continuous plant by one DT."""
+    """Avanza el controlador PID y la planta continua un paso DT."""
 
     ref = _params.ref
     kp = _params.Kp
@@ -84,22 +84,22 @@ def advance_simulation():
     ka = _params.Ka
     dist_value = _params.dist
 
-    # Current plant output
+    # Salida actual de la planta
     theta = _state.theta
 
     # Calcular error
     error = ref - theta
 
-    # Término integral (formula integración trapezoidal)
+    # Término integral (integración trapezoidal)
     integral = _state.integral + 0.5 * (error + _state.previous_error) * DT
 
-    # Término Derivativo
+    # Término derivativo
     derivative = (error - _state.previous_error) / DT
 
-    # Output PID
+    # Salida del PID
     control_output = error * kp + integral * ki + derivative * kd
 
-    # Output Actuador
+    # Salida del actuador
     actuator_output = ka * control_output
 
     # Perturbación
@@ -107,34 +107,31 @@ def advance_simulation():
 
     plant_input = actuator_output + disturbance
 
-    # Integrate the continuous-time plant over one time step.
+    # Integrar la planta continua durante DT
     time_points = np.array([_state.time, _state.time + DT])
 
     inputs = np.array([[plant_input, plant_input]] ,dtype=np.float64)
 
-
-    # `control.forced_response` has no type annotations, so Pylance infers
-    # `float` from the default values and flags the array arguments below.
     response = ct.forced_response(
         _params.Plant,
         time_points,
-        inputs=inputs,  # type: ignore[arg-type]
-        initial_state=_state.plant_x,  # type: ignore[arg-type]
+        inputs=inputs,                                                                                               # type: ignore[arg-type]
+        initial_state=_state.plant_x,                                                                       # type: ignore[arg-type]
         return_states=True
     )
 
-    # Save the new plant state
+    # Guarda el nuevo estado de la planta
     _state.plant_x = np.asarray(
         response.states[:, -1],
         dtype=float
     ).flatten()
 
-    # New plant output
+    # Nueva salida de la planta
     theta_next = float(
         np.asarray(response.outputs).reshape(-1)[-1]
     )
 
-    # Update simulation memory
+    # Actualiza la memoria de la simulación
     _state.theta = theta_next
     _state.integral = integral
     _state.previous_error = error
@@ -142,7 +139,7 @@ def advance_simulation():
 
     _state.time += DT
 
-    # Return simulation data
+    # Devuelve los datos de la simulación
     return {
         "time": _state.time,
         "ref": ref,
@@ -165,7 +162,7 @@ def index():
 
 @app.post("/post/step")
 def post_step():
-    """Advance the simulation by one step."""
+    """Avanza la simulación un paso."""
 
     with _lock:
         result = advance_simulation()
@@ -175,7 +172,7 @@ def post_step():
 
 @app.post("/post/dist")
 def post_dist():
-    """Activate or deactivate the disturbance."""
+    """Activa o desactiva la perturbación."""
     with _lock:
         _state.disturbance_on = not _state.disturbance_on
     return "", 204
@@ -183,7 +180,7 @@ def post_dist():
 
 @app.patch("/post/params")
 def patch_params():
-    """Update parameters and reset simulation."""
+    """Actualiza los parámetros y reinicia la simulación."""
 
     global _params
 
@@ -195,7 +192,7 @@ def patch_params():
 
 @app.post("/post/reset")
 def post_reset():
-    """Reset the simulation and return its parameters."""
+    """Reinicia la simulación."""
 
     with _lock:
         reset_simulation()
@@ -206,7 +203,7 @@ def post_reset():
 if __name__ == "__main__":
     reset_simulation()
 
-    print("PID simulator running at http://127.0.0.1:5000")
+    print("Simulador PID ejecutándose en http://127.0.0.1:5000")
 
     app.run(
         host="127.0.0.1",

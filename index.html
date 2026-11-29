@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* Custom scrollbar for better look */
+        /* Barra de desplazamiento personalizada para mejor apariencia */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -28,26 +28,22 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
 
-    <!-- Header -->
+    <!-- Encabezado -->
     <header class="bg-slate-900 text-white p-4 shadow-md">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-bold tracking-tight">Simulador de Control PID Lazo Cerrado</h1>
-            <div class="text-sm bg-slate-800 px-3 py-1 rounded-full text-slate-300">
-                dt = 0.02s
-            </div>
         </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Contenido principal -->
     <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
         
-        <!-- Left Column: Chart and Variables (Takes up 2 cols on large screens) -->
+        <!-- Columna izquierda: gráficas y variables (2 columnas en pantallas grandes) -->
         <div class="lg:col-span-2 flex flex-col gap-3">
             
-            <!-- Charts Panel: one graph per signal, six in total -->
+            <!-- Panel de gráficas: una por señal, seis en total -->
             <div class="panel-card compact">
                 <h2 class="text-base font-semibold mb-1 border-b pb-1">Visualización en Tiempo Real</h2>
-                <p class="text-xs text-slate-500 mb-2">Escala Y: 0 a 15 (error: -3 a 15, referencia: -50 a 50).</p>
                 <div class="flex flex-col gap-2">
                     <div class="bg-slate-50 rounded border p-2">
                         <div class="text-xs text-slate-600 font-bold uppercase mb-1">Referencia (r)</div>
@@ -76,7 +72,7 @@
                 </div>
             </div>
 
-            <!-- Real-time Variables State -->
+            <!-- Estado de las variables en tiempo real -->
             <div class="panel-card compact">
                 <h2 class="text-base font-semibold mb-2 border-b pb-1">Estado de Variables</h2>
                 <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
@@ -108,10 +104,10 @@
             </div>
         </div>
 
-        <!-- Right Column: Controls and Parameters -->
+        <!-- Columna derecha: controles y parámetros -->
         <div class="flex flex-col gap-4">
             
-            <!-- Execution Controls -->
+            <!-- Controles de ejecución -->
             <div class="panel-card bg-slate-800 text-white">
                 <h2 class="text-lg font-semibold mb-4 text-slate-200">Control de Ejecución</h2>
                 <div class="flex gap-2">
