@@ -87,38 +87,39 @@ def advance_simulation():
     # Current plant output
     theta = _state.theta
 
-    # Calculate error
+    # Calcular error
     error = ref - theta
 
-
-    # Integral term (trapezoidal integration formula)
+    # Término integral (formula integración trapezoidal)
     integral = _state.integral + 0.5 * (error + _state.previous_error) * DT
 
-    # Derivative on measurement
+    # Término Derivativo
     derivative = (error - _state.previous_error) / DT
 
-    # PID output
+    # Output PID
     control_output = error * kp + integral * ki + derivative * kd
 
-    # Actuator output
+    # Output Actuador
     actuator_output = ka * control_output
 
-    # Disturbance
+    # Perturbación
     disturbance = dist_value if _state.disturbance_on else 0.0
 
     plant_input = actuator_output + disturbance
 
     # Integrate the continuous-time plant over one time step.
-    time_points = np.array([0.0, DT])
+    time_points = np.array([_state.time, _state.time + DT])
 
     inputs = np.array([[plant_input, plant_input]] ,dtype=np.float64)
 
 
+    # `control.forced_response` has no type annotations, so Pylance infers
+    # `float` from the default values and flags the array arguments below.
     response = ct.forced_response(
         _params.Plant,
         time_points,
-        inputs=inputs,
-        initial_state=_state.plant_x,
+        inputs=inputs,  # type: ignore[arg-type]
+        initial_state=_state.plant_x,  # type: ignore[arg-type]
         return_states=True
     )
 

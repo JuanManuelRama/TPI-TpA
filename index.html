@@ -20,6 +20,10 @@
             padding: 1.25rem;
             margin-bottom: 1rem;
         }
+        .panel-card.compact {
+            padding: 0.6rem 0.75rem;
+            margin-bottom: 0.5rem;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
@@ -38,43 +42,67 @@
     <main class="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
         
         <!-- Left Column: Chart and Variables (Takes up 2 cols on large screens) -->
-        <div class="lg:col-span-2 flex flex-col gap-6">
+        <div class="lg:col-span-2 flex flex-col gap-3">
             
-            <!-- Chart Panel -->
-            <div class="panel-card flex-grow flex flex-col relative h-[450px]">
-                <h2 class="text-lg font-semibold mb-2 border-b pb-2">Visualización en Tiempo Real</h2>
-                <div class="flex-grow relative w-full h-full">
-                    <canvas id="simulationChart"></canvas>
+            <!-- Charts Panel: one graph per signal, six in total -->
+            <div class="panel-card compact">
+                <h2 class="text-base font-semibold mb-1 border-b pb-1">Visualización en Tiempo Real</h2>
+                <p class="text-xs text-slate-500 mb-2">Escala Y: 0 a 15 (error: -3 a 15, referencia: -50 a 50).</p>
+                <div class="flex flex-col gap-2">
+                    <div class="bg-slate-50 rounded border p-2">
+                        <div class="text-xs text-slate-600 font-bold uppercase mb-1">Referencia (r)</div>
+                        <div class="relative h-72"><canvas id="chart-ref"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 rounded border p-2">
+                        <div class="text-xs text-slate-600 font-bold uppercase mb-1">Error (e)</div>
+                        <div class="relative h-72"><canvas id="chart-e"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 rounded border p-2">
+                        <div class="text-xs text-slate-600 font-bold uppercase mb-1">Salida del Controlador (u)</div>
+                        <div class="relative h-72"><canvas id="chart-u"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 rounded border p-2">
+                        <div class="text-xs text-slate-600 font-bold uppercase mb-1">Respuesta (θ)</div>
+                        <div class="relative h-72"><canvas id="chart-theta"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 rounded border p-2">
+                        <div class="text-xs text-slate-600 font-bold uppercase mb-1">Señal de Medición (θm)</div>
+                        <div class="relative h-72"><canvas id="chart-med"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 rounded border p-2">
+                        <div class="text-xs text-slate-600 font-bold uppercase mb-1">Perturbación (d)</div>
+                        <div class="relative h-72"><canvas id="chart-d"></canvas></div>
+                    </div>
                 </div>
             </div>
 
             <!-- Real-time Variables State -->
-            <div class="panel-card">
-                <h2 class="text-lg font-semibold mb-4 border-b pb-2">Estado de Variables</h2>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <div class="bg-slate-50 p-3 rounded border text-center">
-                        <div class="text-xs text-slate-500 font-bold uppercase">Error (e)</div>
-                        <div class="text-lg font-mono" id="var-e">0.000</div>
+            <div class="panel-card compact">
+                <h2 class="text-base font-semibold mb-2 border-b pb-1">Estado de Variables</h2>
+                <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+                    <div class="bg-blue-50 p-2 rounded border border-blue-100 text-center">
+                        <div class="text-[10px] text-blue-500 font-bold uppercase">Referencia (r)</div>
+                        <div class="text-base font-mono text-blue-700" id="var-ref">0.000</div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded border text-center">
-                        <div class="text-xs text-slate-500 font-bold uppercase">Señal Control (u)</div>
-                        <div class="text-lg font-mono" id="var-u">0.000</div>
+                    <div class="bg-slate-50 p-2 rounded border text-center">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">Error (e)</div>
+                        <div class="text-base font-mono" id="var-e">0.000</div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded border text-center">
-                        <div class="text-xs text-slate-500 font-bold uppercase">Salida Actuador (ua)</div>
-                        <div class="text-lg font-mono" id="var-ua">0.000</div>
+                    <div class="bg-slate-50 p-2 rounded border text-center">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">Salida Controlador (u)</div>
+                        <div class="text-base font-mono" id="var-u">0.000</div>
                     </div>
-                    <div class="bg-slate-50 p-3 rounded border text-center">
-                        <div class="text-xs text-slate-500 font-bold uppercase">Entrada Planta (ue)</div>
-                        <div class="text-lg font-mono" id="var-ue">0.000</div>
+                    <div class="bg-indigo-50 p-2 rounded border border-indigo-100 text-center">
+                        <div class="text-[10px] text-indigo-500 font-bold uppercase">Respuesta (θ)</div>
+                        <div class="text-base font-mono text-indigo-700 font-semibold" id="var-theta">0.000</div>
                     </div>
-                    <div class="bg-indigo-50 p-3 rounded border border-indigo-100 text-center">
-                        <div class="text-xs text-indigo-500 font-bold uppercase">Salida Real (θo)</div>
-                        <div class="text-lg font-mono text-indigo-700 font-semibold" id="var-theta">0.000</div>
+                    <div class="bg-cyan-50 p-2 rounded border border-cyan-100 text-center">
+                        <div class="text-[10px] text-cyan-600 font-bold uppercase">Medición (θm)</div>
+                        <div class="text-base font-mono text-cyan-700" id="var-med">0.000</div>
                     </div>
-                    <div class="bg-red-50 p-3 rounded border border-red-100 text-center">
-                        <div class="text-xs text-red-500 font-bold uppercase">Perturbación (d)</div>
-                        <div class="text-lg font-mono text-red-600" id="var-d">0.000</div>
+                    <div class="bg-red-50 p-2 rounded border border-red-100 text-center">
+                        <div class="text-[10px] text-red-500 font-bold uppercase">Perturbación (d)</div>
+                        <div class="text-base font-mono text-red-600" id="var-d">0.000</div>
                     </div>
                 </div>
             </div>
@@ -172,7 +200,20 @@
         let simInterval = null;
         const dt = 0.02;
         const maxDataPoints = 150;
-        let chartInstance = null;
+
+        // Una gráfica por señal. `valueKey` permite graficar la misma variable
+        // del backend (theta) en dos paneles con estilos distintos.
+        const chartConfig = {
+            ref: { label: 'Referencia (r)', color: '#3b82f6', min: -50, max: 50 },
+            e: { label: 'Error (e)', color: '#f59e0b', min: -3 },
+            u: { label: 'Salida del Controlador (u)', color: '#8b5cf6' },
+            theta: { label: 'Respuesta (θ)', color: '#10b981' },
+            med: { label: 'Señal de Medición (θm)', color: '#06b6d4', valueKey: 'theta', borderDash: [6, 3] },
+            d: { label: 'Perturbación (d)', color: '#ef4444' }
+        };
+        const charts = {};
+        const Y_MIN = 0;
+        const Y_MAX = 15;
 
         async function apiFetch(url, options = {}) {
             const response = await fetch(url, options);
@@ -182,42 +223,59 @@
             return response;
         }
 
-        function initChart() {
-            const ctx = document.getElementById('simulationChart').getContext('2d');
-            chartInstance = new Chart(ctx, {
+        function createChart(key, config) {
+            const ctx = document.getElementById('chart-' + key).getContext('2d');
+            const datasets = [{
+                label: config.label,
+                data: [],
+                borderColor: config.color,
+                borderWidth: 2,
+                borderDash: config.borderDash ?? [],
+                pointRadius: 0,
+                tension: 0.1
+            }];
+
+            return new Chart(ctx, {
                 type: 'line',
-                data: {
-                    labels: [],
-                    datasets: [
-                        {
-                            label: 'Referencia', data: [], borderColor: '#3b82f6',
-                            borderWidth: 2, borderDash: [5, 5], pointRadius: 0, tension: 0.1
-                        },
-                        {
-                            label: 'Salida (θo)', data: [], borderColor: '#10b981',
-                            borderWidth: 3, pointRadius: 0, tension: 0.1
-                        },
-                        {
-                            label: 'Perturbación (d)', data: [], borderColor: '#ef4444',
-                            borderWidth: 1.5, pointRadius: 0, tension: 0.1
-                        }
-                    ]
-                },
+                data: { labels: [], datasets },
                 options: {
-                    responsive: true, maintainAspectRatio: false, animation: false,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
                     interaction: { intersect: false, mode: 'index' },
                     scales: {
                         x: {
                             title: { display: true, text: 'Tiempo (s)' },
                             grid: { color: '#f1f5f9' },
-                            ticks: { maxTicksLimit: 10, callback: function(value) {
-                                return Number(this.getLabelForValue(value)).toFixed(1);
-                            }}
+                            ticks: {
+                                maxTicksLimit: 5,
+                                callback: function(value) {
+                                    return Number(this.getLabelForValue(value)).toFixed(1);
+                                }
+                            }
                         },
-                        y: { title: { display: true, text: 'Magnitud' }, grid: { color: '#f1f5f9' } }
+                        y: {
+                            min: config.min ?? Y_MIN,
+                            max: config.max ?? Y_MAX,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { stepSize: (config.max ?? Y_MAX) > 20 ? 25 : 5 }
+                        }
                     },
-                    plugins: { legend: { position: 'top' } }
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.dataset.label + ': ' + Number(ctx.parsed.y).toFixed(3)
+                            }
+                        }
+                    }
                 }
+            });
+        }
+
+        function initCharts() {
+            Object.entries(chartConfig).forEach(([key, config]) => {
+                charts[key] = createChart(key, config);
             });
         }
 
@@ -244,10 +302,12 @@
             };
         }
 
-        function clearChart() {
-            chartInstance.data.labels = [];
-            chartInstance.data.datasets.forEach(ds => ds.data = []);
-            chartInstance.update();
+        function clearCharts() {
+            Object.values(charts).forEach(chart => {
+                chart.data.labels = [];
+                chart.data.datasets.forEach(ds => ds.data = []);
+                chart.update('none');
+            });
             updateVariablesUI(0, 0, 0, 0, 0, 0);
         }
 
@@ -267,7 +327,7 @@
                 if (document.getElementById('param-distToggle').checked) {
                     await apiFetch('/post/dist', { method: 'POST' });
                 }
-                clearChart();
+                clearCharts();
                 if (wasRunning) toggleSimulation();
             } catch (error) {
                 console.error(error);
@@ -292,17 +352,18 @@
                 const response = await apiFetch('/post/step', { method: 'POST' });
                 const v = await response.json();
 
-                updateVariablesUI(v.e, v.u, v.ua, v.ue, v.theta, v.d);
-                chartInstance.data.labels.push(v.time);
-                chartInstance.data.datasets[0].data.push(v.ref);
-                chartInstance.data.datasets[1].data.push(v.theta);
-                chartInstance.data.datasets[2].data.push(v.d);
+                updateVariablesUI(v.ref, v.e, v.u, v.theta, v.theta, v.d);
 
-                if (chartInstance.data.labels.length > maxDataPoints) {
-                    chartInstance.data.labels.shift();
-                    chartInstance.data.datasets.forEach(ds => ds.data.shift());
-                }
-                chartInstance.update('none');
+                Object.entries(charts).forEach(([key, chart]) => {
+                    const valueKey = chartConfig[key].valueKey ?? key;
+                    chart.data.labels.push(v.time);
+                    chart.data.datasets[0].data.push(v[valueKey]);
+                    if (chart.data.labels.length > maxDataPoints) {
+                        chart.data.labels.shift();
+                        chart.data.datasets.forEach(ds => ds.data.shift());
+                    }
+                    chart.update('none');
+                });
             } catch (error) {
                 console.error(error);
                 pauseSimulation();
@@ -310,12 +371,12 @@
             }
         }
 
-        function updateVariablesUI(e, u, ua, ue, theta, d) {
+        function updateVariablesUI(ref, e, u, theta, med, d) {
+            document.getElementById('var-ref').innerText = Number(ref).toFixed(3);
             document.getElementById('var-e').innerText = Number(e).toFixed(3);
             document.getElementById('var-u').innerText = Number(u).toFixed(3);
-            document.getElementById('var-ua').innerText = Number(ua).toFixed(3);
-            document.getElementById('var-ue').innerText = Number(ue).toFixed(3);
             document.getElementById('var-theta').innerText = Number(theta).toFixed(3);
+            document.getElementById('var-med').innerText = Number(med).toFixed(3);
             document.getElementById('var-d').innerText = Number(d).toFixed(3);
         }
 
@@ -356,7 +417,7 @@
                 await apiFetch('/post/reset', { method: 'POST' });
                 // El backend reinicia con la perturbación apagada.
                 document.getElementById('param-distToggle').checked = false;
-                clearChart();
+                clearCharts();
             } catch (error) {
                 console.error(error);
                 alert('No se pudo reiniciar el simulador Python.');
@@ -364,7 +425,7 @@
         }
 
         window.onload = () => {
-            initChart();
+            initCharts();
             updateVariablesUI(0, 0, 0, 0, 0, 0);
             // Sincroniza el backend con los valores iniciales del formulario.
             apiFetch('/post/params', {

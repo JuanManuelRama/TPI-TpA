@@ -8,6 +8,7 @@ la planta se ejecutan en Python.
 - Python 3.9 o superior
 - Flask
 - NumPy
+- Control
 
 ## Instalación y ejecución
 
