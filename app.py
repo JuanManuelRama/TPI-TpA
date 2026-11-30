@@ -1,5 +1,8 @@
+import json
+import time
 from threading import Lock
-from flask import Flask, jsonify, request, send_file
+from flask import Flask, request, send_file
+from flask_sock import Sock
 import control as ct
 import numpy as np
 
@@ -58,6 +61,7 @@ class State:
         )
 
 app = Flask(__name__)
+sock = Sock(app)
 
 
 _lock = Lock()
@@ -160,14 +164,19 @@ def index():
     return send_file("index.html")
 
 
-@app.post("/post/step")
-def post_step():
-    """Avanza la simulación un paso."""
+@sock.route("/ws/step")
+def ws_step(ws):
 
-    with _lock:
-        result = advance_simulation()
+    next_time = time.perf_counter()
 
-    return jsonify(result)
+    while ws.connected:
+        with _lock:
+            result = advance_simulation()
+
+        ws.send(json.dumps(result))
+
+        next_time += DT
+        time.sleep(max(0.0, next_time - time.perf_counter()))
 
 
 @app.post("/post/dist")
