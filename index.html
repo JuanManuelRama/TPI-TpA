@@ -191,10 +191,10 @@
     <script>
         // La interfaz permanece en el navegador; los cálculos PID y de planta
         // se ejecutan en Python (backend Flask). Los parámetros se envían una
-        // sola vez con PATCH /post/params; cada paso solo avanza el estado.
+        // sola vez con PATCH /post/params; mientras la simulación corre, el
+        // backend envía cada paso por el WebSocket /ws/step.
         let isRunning = false;
-        let simInterval = null;
-        const dt = 0.02;
+        let stepSocket = null;
         const maxDataPoints = 150;
 
         // Una gráfica por señal. `valueKey` permite graficar la misma variable
@@ -342,29 +342,19 @@
             }
         }
 
-        async function simulateStep() {
-            if (!isRunning) return;
-            try {
-                const response = await apiFetch('/post/step', { method: 'POST' });
-                const v = await response.json();
+        function drawStep(v) {
+            updateVariablesUI(v.ref, v.e, v.u, v.theta, v.theta, v.d);
 
-                updateVariablesUI(v.ref, v.e, v.u, v.theta, v.theta, v.d);
-
-                Object.entries(charts).forEach(([key, chart]) => {
-                    const valueKey = chartConfig[key].valueKey ?? key;
-                    chart.data.labels.push(v.time);
-                    chart.data.datasets[0].data.push(v[valueKey]);
-                    if (chart.data.labels.length > maxDataPoints) {
-                        chart.data.labels.shift();
-                        chart.data.datasets.forEach(ds => ds.data.shift());
-                    }
-                    chart.update('none');
-                });
-            } catch (error) {
-                console.error(error);
-                pauseSimulation();
-                alert('No se pudo conectar con el simulador Python. Verificá que app.py esté ejecutándose.');
-            }
+            Object.entries(charts).forEach(([key, chart]) => {
+                const valueKey = chartConfig[key].valueKey ?? key;
+                chart.data.labels.push(v.time);
+                chart.data.datasets[0].data.push(v[valueKey]);
+                if (chart.data.labels.length > maxDataPoints) {
+                    chart.data.labels.shift();
+                    chart.data.datasets.forEach(ds => ds.data.shift());
+                }
+                chart.update('none');
+            });
         }
 
         function updateVariablesUI(ref, e, u, theta, med, d) {
@@ -376,17 +366,25 @@
             document.getElementById('var-d').innerText = Number(d).toFixed(3);
         }
 
-        async function simulationLoop() {
-            if (!isRunning) return;
-            await simulateStep();
-            if (isRunning) simInterval = setTimeout(simulationLoop, dt * 1000);
+        // Abre el WebSocket: el backend avanza la simulación cada dt y envía
+        // cada paso; el navegador solo lo dibuja.
+        function openStepSocket() {
+            const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+            stepSocket = new WebSocket(`${protocol}://${location.host}/ws/step`);
+            stepSocket.onmessage = event => drawStep(JSON.parse(event.data));
+            stepSocket.onclose = () => {
+                // Si se cerró sin que el usuario pausara, se cayó el servidor.
+                if (!isRunning) return;
+                pauseSimulation();
+                alert('No se pudo conectar con el simulador Python. Verificá que app.py esté ejecutándose.');
+            };
         }
 
         function pauseSimulation() {
             isRunning = false;
-            if (simInterval) {
-                clearTimeout(simInterval);
-                simInterval = null;
+            if (stepSocket) {
+                stepSocket.close();
+                stepSocket = null;
             }
             const btn = document.getElementById('btnPlayPause');
             btn.innerText = 'Play';
@@ -403,7 +401,7 @@
                 btn.innerText = 'Pausa';
                 btn.classList.remove('bg-green-600', 'hover:bg-green-500');
                 btn.classList.add('bg-yellow-500', 'hover:bg-yellow-400');
-                simulationLoop();
+                openStepSocket();
             }
         }
 

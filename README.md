@@ -1,12 +1,13 @@
 # Simulador PID en Python
 
-La interfaz visual se conserva a partir del HTML original. El cálculo del PID y
-la planta se ejecutan en Python, con Flask sirviendo la página y la API.
+La interfaz visual se conserva a partir del HTML original.
+El cálculo del PID y la planta se ejecutan en Python. Flask sirve la página, una API REST para los comandos y un WebSocket por el que el backend envía cada paso de la simulación.
 
 ## Requisitos
 
 - Python 3.9 o superior
 - Flask
+- flask-sock
 - NumPy
 - Control
 
@@ -48,8 +49,9 @@ cuando el servidor está listo.
 
 ## Uso
 
-- **Play / Pausa:** inicia o detiene la simulación. Cada paso llama a
-  `POST /post/step` y avanza el estado `DT = 0.02 s`.
+- **Play / Pausa:** Play abre el WebSocket `/ws/step`. Mientras está abierto,
+  el backend avanza el estado `DT = 0.02 s` en tiempo real y envía cada paso
+  al navegador. Pausa cierra el socket y la simulación se detiene.
 - **Reiniciar:** llama a `POST /post/reset` y vuelve al estado inicial con la
   perturbación desactivada.
 - **Parámetros:** cualquier cambio en los campos envía `PATCH /post/params`,
